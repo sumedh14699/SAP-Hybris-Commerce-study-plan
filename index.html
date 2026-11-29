@@ -190,7 +190,7 @@ let S={st:{},notes:[],extra:{},tn:{},theme:null},view={k:"dash"},edit=true,db=nu
 const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const tasks=m=>m.t.concat(S.extra[m.id]||[]);
 const stat=m=>{const a=tasks(m);return{d:a.filter(t=>S.st[t.id]==="done").length,n:a.length}};
-function openDB(){return new Promise(r=>{try{const q=indexedDB.open("commerce-tracker",1);q.onupgradeneeded=()=>q.result.createObjectStore("kv");q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)}catch(e){r(null)}})}
+function openDB(){return new Promise(r=>{setTimeout(()=>r(null),2500);try{const q=indexedDB.open("commerce-tracker",1);q.onupgradeneeded=()=>q.result.createObjectStore("kv");q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)}catch(e){r(null)}})}
 async function load(){db=await openDB();if(!db)return;await new Promise(r=>{try{const g=db.transaction("kv").objectStore("kv").get("state");g.onsuccess=()=>{if(g.result)S=Object.assign(S,g.result);r()};g.onerror=r}catch(e){r()}})}
 function save(){clearTimeout(saveT);saveT=setTimeout(()=>{try{db&&db.transaction("kv","readwrite").objectStore("kv").put(JSON.parse(JSON.stringify(S)),"state")}catch(e){}},300)}
 function pct(a,b){return b?Math.round(a/b*100):0}
@@ -299,7 +299,7 @@ document.addEventListener("change",e=>{if(e.target.id==="qp"){QF.p=e.target.valu
 document.addEventListener("paste",e=>{if(e.target.id!=="ed")return;const f=[...(e.clipboardData.items||[])].filter(i=>i.type.startsWith("image/")).map(i=>i.getAsFile());if(f.length){e.preventDefault();addImgs(f)}});
 document.addEventListener("drop",e=>{if(e.target.closest&&e.target.closest("#ed")&&e.dataTransfer.files.length){e.preventDefault();addImgs([...e.dataTransfer.files])}});
 document.addEventListener("mousedown",e=>{if(e.target.closest(".tb button"))e.preventDefault()});
-(async()=>{await load();applyTheme();render()})();
+(async()=>{try{render()}catch(e){}await Promise.race([load(),new Promise(r=>setTimeout(r,3000))]);applyTheme();render()})();
 addEventListener("scroll",()=>{const d=document.documentElement,p=d.scrollTop/((d.scrollHeight-d.clientHeight)||1);$("#rp").style.width=Math.min(100,p*100)+"%";$("#tt").classList.toggle("on",d.scrollTop>600)},{passive:true});
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 </script></body></html>
